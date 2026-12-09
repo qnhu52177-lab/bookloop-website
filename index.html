@@ -38,7 +38,7 @@ h2{font-size:29px;margin:0 0 7px;letter-spacing:-.7px}.sub{color:var(--muted);ma
 .chip.active{background:#f9dce7;border-color:#f0a9c3;color:#a83e6a}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
 .card{background:#fff;border:1px solid #f0e2e8;border-radius:17px;overflow:hidden;box-shadow:0 5px 20px #63364b08}
-.cover{height:155px;background:linear-gradient(135deg,#f8dce7,#fff1f5);display:grid;place-items:center;color:#70495c;text-align:center;padding:18px;font-weight:850;font-size:18px}
+.cover{height:190px;background:linear-gradient(135deg,#f8dce7,#fff1f5);display:grid;place-items:center;color:#70495c;text-align:center;padding:0;overflow:hidden;font-weight:850;font-size:18px}.cover img{width:100%;height:100%;object-fit:contain;background:#fff}.coverFallback{padding:18px}.photoPreview{max-width:100%;max-height:180px;object-fit:contain;border-radius:10px;display:none;margin-top:8px}
 .cover small{display:block;font-size:11px;letter-spacing:1px;margin-top:8px;color:#a16e84}
 .cardBody{padding:14px}.card h3{font-size:16px;margin:0 0 7px}.meta{font-size:12px;color:var(--muted);line-height:1.5}
 .price{font-size:19px;font-weight:900;color:#bd4e7b;margin:12px 0 5px}.old{font-size:12px;color:#a99aa2;text-decoration:line-through;font-weight:500;margin-left:5px}
@@ -60,7 +60,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 .notice{background:#fff8e9;border:1px solid #f1dfb7;padding:12px;border-radius:10px;color:#725a2e;font-size:13px;line-height:1.5;margin:12px 0}
 @media(max-width:700px){.adminPanel{padding:14px}.adminItem input{max-width:130px}}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.heroGrid,.sell{grid-template-columns:1fr}.bookArt{min-height:220px}nav{gap:10px}nav a{font-size:12px}}
-@media(max-width:560px){.nav{flex-wrap:wrap}.nav nav{order:3;width:100%;justify-content:space-between;margin:0}.grid{grid-template-columns:1fr 1fr;gap:10px}.cover{height:125px;font-size:15px}.cardBody{padding:11px}.steps{grid-template-columns:1fr}.section{padding:35px 0}.hero{padding:40px 0}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+@media(max-width:560px){.nav{flex-wrap:wrap}.nav nav{order:3;width:100%;justify-content:space-between;margin:0}.grid{grid-template-columns:1fr 1fr;gap:10px}.cover{height:135px;font-size:15px}.cardBody{padding:11px}.steps{grid-template-columns:1fr}.section{padding:35px 0}.hero{padding:40px 0}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -107,6 +107,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 <div class="field"><label>Nhóm ngành</label><select name="category"><option>Kinh tế</option><option>Marketing</option><option>Kế toán</option><option>Ngoại ngữ</option></select></div>
 <div class="field"><label>Tình trạng</label><select name="condition"><option>Tốt</option><option>Khá tốt</option><option>Đã qua sử dụng</option></select></div>
 <div class="field"><label>Giá bán (VNĐ) *</label><input name="price" type="number" min="1000" required></div><div class="field"><label>Giá gốc tham khảo</label><input name="old" type="number" min="0"></div>
+<div class="field full"><label>Ảnh bìa / ảnh thật của sách *</label><input name="imageFile" id="stockImage" type="file" accept="image/*" required><img id="stockPreview" class="photoPreview" alt="Xem trước ảnh sách"><span class="meta">Ảnh tối đa 2 MB.</span></div>
 <div class="field full"><button class="btn" type="submit">Thêm vào kho và đăng bán</button></div></form>
 <h3>Sách đang hiển thị và quản lý giá</h3><div id="allBooksList"></div>
 </div></section>
@@ -128,6 +129,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
   <div class="field"><label>Ngành học</label><select name="major" id="majorSelect"><option value="">Chọn ngành học</option></select></div>
   <div class="field full" id="listingPriceField"><label>Giá bạn mong muốn (VNĐ) *</label><input name="price" type="number" min="1000" placeholder="50000"></div>
   <div class="field full" id="buybackInfo" style="display:none;background:#fff2f6;padding:12px;border-radius:10px"><span class="meta">Với hình thức thu mua, bạn chưa cần tự đặt giá. BookLoop sẽ kiểm tra sách và gửi đề xuất giá thu mua để bạn xác nhận.</span></div>
+  <div class="field full"><label>Ảnh bìa / ảnh thật của sách *</label><input name="imageFile" id="listingImage" type="file" accept="image/*" required><img id="listingPreview" class="photoPreview" alt="Xem trước ảnh sách"><span class="meta">Chụp rõ bìa sách; ảnh tối đa 2 MB.</span></div>
   <div class="field full"><label>Mô tả / ghi chú</label><textarea name="note" rows="3" placeholder="Có ghi chú, thiếu trang hay hư hỏng không?"></textarea></div>
   <div class="field full"><label>Số điện thoại hoặc email liên hệ *</label><input required name="contact" placeholder="Thông tin liên hệ"></div>
   <div class="field full"><button class="btn" type="submit" id="sellSubmit">Gửi đăng ký bán sách</button></div>
@@ -175,7 +177,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function renderBooks(){
  const q=document.getElementById("search").value.toLowerCase(),condition=document.getElementById("condition").value;
  const results=books.filter(b=>(category==="Tất cả"||b.category===category)&&(!condition||b.condition===condition)&&(b.title.toLowerCase().includes(q)||(b.subject||"").toLowerCase().includes(q)));
- document.getElementById("bookGrid").innerHTML=results.length?results.map(b=>`<article class="card"><div class="cover">BOOKLOOP<small>${esc(b.category).toUpperCase()}</small></div><div class="cardBody"><h3>${esc(b.title)}</h3><div class="meta">${esc(b.subject)}<br>${esc(b.school||"")}</div><div class="price">${money(b.price)} ${b.old?`<span class="old">${money(b.old)}</span>`:""}</div><span class="tag">${esc(b.condition)}</span><div class="meta">Nguồn sách: ${esc(b.source||"BookLoop")}</div><div class="cardActions"><button class="btn" onclick="orderBook('${esc(b.title)}')">Đặt mua</button><button class="btn secondary" onclick="showDetails('${esc(b.title)}')">Chi tiết</button></div></div></article>`).join(""):'<div class="empty">Chưa tìm thấy giáo trình phù hợp. Bạn thử từ khóa khác nhé!</div>';
+ document.getElementById("bookGrid").innerHTML=results.length?results.map(b=>`<article class="card"><div class="cover">${b.image?`<img src="${b.image}" alt="Ảnh bìa ${esc(b.title)}">`:`<div class="coverFallback">BOOKLOOP<small>${esc(b.category).toUpperCase()}</small></div>`}</div><div class="cardBody"><h3>${esc(b.title)}</h3><div class="meta">${esc(b.subject)}<br>${esc(b.school||"")}</div><div class="price">${money(b.price)} ${b.old?`<span class="old">${money(b.old)}</span>`:""}</div><span class="tag">${esc(b.condition)}</span><div class="meta">Nguồn sách: ${esc(b.source||"BookLoop")}</div><div class="cardActions"><button class="btn" onclick="orderBook('${esc(b.title)}')">Đặt mua</button><button class="btn secondary" onclick="showDetails('${esc(b.title)}')">Chi tiết</button></div></div></article>`).join(""):'<div class="empty">Chưa tìm thấy giáo trình phù hợp. Bạn thử từ khóa khác nhé!</div>';
 }
 function setCategory(value,element){category=value;document.querySelectorAll(".filters .chip").forEach(x=>x.classList.remove("active"));element.classList.add("active");renderBooks()}
 function toast(message){const t=document.getElementById("toast");t.textContent=message;t.style.display="block";setTimeout(()=>t.style.display="none",2800)}
@@ -192,18 +194,22 @@ function switchSellMode(mode){
 }
 function openSell(mode="listing"){switchSellMode(mode);document.getElementById("sellModal").classList.add("show")}
 function closeSell(){document.getElementById("sellModal").classList.remove("show")}
-document.getElementById("sellForm").addEventListener("submit",event=>{
- event.preventDefault();const data=Object.fromEntries(new FormData(event.target).entries());data.id=Date.now();data.price=Number(data.price||0);
- if(sellMode==="listing"){pending.push({...data,status:"Chờ duyệt"});writeStore("bookloop_pending",pending);toast("Đã nhận bài đăng. Sách đang chờ Admin kiểm duyệt.")}
- else{buybacks.push({...data,status:"Chờ đánh giá",offer:0});writeStore("bookloop_buybacks",buybacks);toast("Đã nhận yêu cầu thu mua. BookLoop sẽ đánh giá và đề xuất giá.")}
- event.target.reset();closeSell();renderAdmin();
+function readImage(file){return new Promise((resolve,reject)=>{if(!file||!file.type.startsWith("image/"))return reject(new Error("Vui lòng chọn tệp hình ảnh."));if(file.size>2*1024*1024)return reject(new Error("Ảnh vượt quá 2 MB. Vui lòng chọn ảnh nhẹ hơn."));const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Không đọc được ảnh."));reader.readAsDataURL(file);});}
+function bindImagePreview(inputId,previewId){const input=document.getElementById(inputId),preview=document.getElementById(previewId);input.addEventListener("change",()=>{const file=input.files[0];if(!file){preview.style.display="none";return;}if(file.size>2*1024*1024){input.value="";preview.style.display="none";return toast("Ảnh tối đa 2 MB.");}preview.src=URL.createObjectURL(file);preview.style.display="block";});}
+bindImagePreview("listingImage","listingPreview");bindImagePreview("stockImage","stockPreview");
+document.getElementById("sellForm").addEventListener("submit",async event=>{
+ event.preventDefault();const form=event.target,data=Object.fromEntries(new FormData(form).entries());
+ try{if(sellMode==="listing"){data.image=await readImage(form.elements.imageFile.files[0]);data.id=Date.now();data.price=Number(data.price||0);pending.push({...data,status:"Chờ duyệt"});writeStore("bookloop_pending",pending);toast("Đã nhận bài đăng kèm ảnh. Sách đang chờ Admin kiểm duyệt.");}
+ else{data.id=Date.now();data.price=0;buybacks.push({...data,status:"Chờ đánh giá",offer:0});writeStore("bookloop_buybacks",buybacks);toast("Đã nhận yêu cầu thu mua. BookLoop sẽ đánh giá và đề xuất giá.");}}
+ catch(error){return toast(error.message||"Không thể lưu ảnh.");}
+ form.reset();document.getElementById("listingPreview").style.display="none";closeSell();renderAdmin();
 });
 function toggleAdmin(){document.getElementById("adminPanel").classList.toggle("show");renderAdmin()}
 function renderAdmin(){
  document.getElementById("pendingCount").textContent=pending.length;document.getElementById("buybackCount").textContent=buybacks.length;document.getElementById("stockCount").textContent=books.filter(b=>b.source==="BookLoop").length;
- document.getElementById("pendingList").innerHTML=pending.length?pending.map(p=>`<div class="adminItem"><b>${esc(p.title)}</b> <span class="pill">${esc(p.status)}</span><p class="meta">${esc(p.school||"Chưa chọn trường")} · ${esc(p.major||"Chưa chọn ngành")} · ${esc(p.subject)} · ${esc(p.condition)} · Giá sinh viên đề xuất: ${money(p.price)}</p><label>Giá bán cuối cùng <input id="pending-price-${p.id}" type="number" min="1000" value="${p.price}"></label><div class="adminActions"><button class="btn" onclick="approveListing(${p.id})">Duyệt đăng</button><button class="btn secondary" onclick="requestRevision(${p.id})">Yêu cầu chỉnh sửa</button><button class="btn dark" onclick="rejectListing(${p.id})">Từ chối</button></div></div>`).join(""):'<p class="meta">Chưa có bài đăng chờ duyệt.</p>';
+ document.getElementById("pendingList").innerHTML=pending.length?pending.map(p=>`<div class="adminItem">${p.image?`<img src="${p.image}" alt="Ảnh ${esc(p.title)}" style="width:100px;height:120px;object-fit:contain;float:right">`:''}<b>${esc(p.title)}</b> <span class="pill">${esc(p.status)}</span><p class="meta">${esc(p.school||"Chưa chọn trường")} · ${esc(p.major||"Chưa chọn ngành")} · ${esc(p.subject)} · ${esc(p.condition)} · Giá sinh viên đề xuất: ${money(p.price)}</p><label>Giá bán cuối cùng <input id="pending-price-${p.id}" type="number" min="1000" value="${p.price}"></label><div class="adminActions"><button class="btn" onclick="approveListing(${p.id})">Duyệt đăng</button><button class="btn secondary" onclick="requestRevision(${p.id})">Yêu cầu chỉnh sửa</button><button class="btn dark" onclick="rejectListing(${p.id})">Từ chối</button></div></div>`).join(""):'<p class="meta">Chưa có bài đăng chờ duyệt.</p>';
  document.getElementById("buybackList").innerHTML=buybacks.length?buybacks.map(p=>`<div class="adminItem"><b>${esc(p.title)}</b> <span class="pill">${esc(p.status)}</span><p class="meta">${esc(p.condition)} · Liên hệ: ${esc(p.contact)}</p><label>Giá thu mua đề xuất <input id="offer-${p.id}" type="number" min="0" value="${p.offer||0}"></label><div class="adminActions"><button class="btn" onclick="saveOffer(${p.id})">Lưu báo giá</button><button class="btn secondary" onclick="finishBuyback(${p.id})">Đóng yêu cầu</button></div></div>`).join(""):'<p class="meta">Chưa có yêu cầu thu mua.</p>';
- document.getElementById("allBooksList").innerHTML=books.map(b=>`<div class="adminItem"><b>${esc(b.title)}</b> <span class="pill">${esc(b.source)}</span><p class="meta">${esc(b.subject)} · Giá hiện tại: ${money(b.price)}</p><label>Điều chỉnh giá bán <input id="price-${b.id}" type="number" min="1000" value="${b.price}"></label><div class="adminActions"><button class="btn secondary" onclick="updatePrice(${b.id})">Lưu giá</button><button class="btn dark" onclick="removeBook(${b.id})">Gỡ sách</button></div></div>`).join("");
+ document.getElementById("allBooksList").innerHTML=books.map(b=>`<div class="adminItem">${b.image?`<img src="${b.image}" alt="Ảnh ${esc(b.title)}" style="width:90px;height:110px;object-fit:contain;float:right">`:''}<b>${esc(b.title)}</b> <span class="pill">${esc(b.source)}</span><p class="meta">${esc(b.subject)} · Giá hiện tại: ${money(b.price)}</p><label>Điều chỉnh giá bán <input id="price-${b.id}" type="number" min="1000" value="${b.price}"></label><div class="adminActions"><button class="btn secondary" onclick="updatePrice(${b.id})">Lưu giá</button><button class="btn dark" onclick="removeBook(${b.id})">Gỡ sách</button></div></div>`).join("");
 }
 function approveListing(id){const p=pending.find(x=>x.id===id);if(!p)return;const price=Number(document.getElementById("pending-price-"+id).value);if(price<1000)return toast("Vui lòng nhập giá hợp lệ.");books.push({...p,price,old:0,school:p.school||"Sinh viên",source:"Sinh viên"});pending=pending.filter(x=>x.id!==id);writeStore("bookloop_books",books);writeStore("bookloop_pending",pending);renderBooks();renderAdmin();toast("Đã duyệt và đưa sách lên danh mục.")}
 function requestRevision(id){const p=pending.find(x=>x.id===id);if(p){p.status="Yêu cầu chỉnh sửa";writeStore("bookloop_pending",pending);renderAdmin()}}
@@ -212,10 +218,8 @@ function saveOffer(id){const p=buybacks.find(x=>x.id===id);if(!p)return;p.offer=
 function finishBuyback(id){buybacks=buybacks.filter(x=>x.id!==id);writeStore("bookloop_buybacks",buybacks);renderAdmin()}
 function updatePrice(id){const b=books.find(x=>x.id===id);const price=Number(document.getElementById("price-"+id).value);if(price<1000)return toast("Giá không hợp lệ.");b.price=price;writeStore("bookloop_books",books);renderBooks();renderAdmin();toast("Đã cập nhật giá bán.")}
 function removeBook(id){books=books.filter(x=>x.id!==id);writeStore("bookloop_books",books);renderBooks();renderAdmin()}
-document.getElementById("stockForm").addEventListener("submit",event=>{event.preventDefault();const d=Object.fromEntries(new FormData(event.target).entries());books.push({...d,id:Date.now(),price:Number(d.price),old:Number(d.old||0),source:"BookLoop",school:"Kho BookLoop"});writeStore("bookloop_books",books);event.target.reset();renderBooks();renderAdmin();toast("Đã thêm sách vào kho BookLoop.")});
+document.getElementById("stockForm").addEventListener("submit",async event=>{event.preventDefault();const form=event.target,d=Object.fromEntries(new FormData(form).entries());try{d.image=await readImage(form.elements.imageFile.files[0]);}catch(error){return toast(error.message||"Không thể lưu ảnh.");}books.push({...d,id:Date.now(),price:Number(d.price),old:Number(d.old||0),source:"BookLoop",school:"Kho BookLoop"});writeStore("bookloop_books",books);form.reset();document.getElementById("stockPreview").style.display="none";renderBooks();renderAdmin();toast("Đã thêm sách kèm ảnh vào kho BookLoop.")});
 renderBooks();renderAdmin();
 </script>
 
 </body></html>
-
-
