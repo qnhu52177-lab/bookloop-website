@@ -52,13 +52,6 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 .modal{display:none;position:fixed;inset:0;background:#24151dcc;z-index:10;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modalBox{background:white;border-radius:20px;padding:24px;max-width:520px;width:100%;max-height:90vh;overflow:auto}.modalTop{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#f9e6ee;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:18px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#3b2d38;color:#fff;padding:13px 18px;border-radius:12px;display:none;z-index:20}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:35px}
-.adminPanel{display:none;background:#fff;border:1px solid #f0d5e1;border-radius:18px;padding:22px;margin:20px 0}
-.adminPanel.show{display:block}.adminItem{border:1px solid #f0e2e8;border-radius:12px;padding:13px;margin:10px 0}
-.adminItem input{padding:8px;border:1px solid #ead8e0;border-radius:8px;max-width:180px}
-.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff0f5;color:#a83e6a;font-size:11px;font-weight:700}
-.adminActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.adminActions button{padding:8px 10px;font-size:12px}
-.notice{background:#fff8e9;border:1px solid #f1dfb7;padding:12px;border-radius:10px;color:#725a2e;font-size:13px;line-height:1.5;margin:12px 0}
-@media(max-width:700px){.adminPanel{padding:14px}.adminItem input{max-width:130px}}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.heroGrid,.sell{grid-template-columns:1fr}.bookArt{min-height:220px}nav{gap:10px}nav a{font-size:12px}}
 @media(max-width:560px){.nav{flex-wrap:wrap}.nav nav{order:3;width:100%;justify-content:space-between;margin:0}.grid{grid-template-columns:1fr 1fr;gap:10px}.cover{height:125px;font-size:15px}.cardBody{padding:11px}.steps{grid-template-columns:1fr}.section{padding:35px 0}.hero{padding:40px 0}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 </style>
@@ -66,7 +59,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 <body>
 <header><div class="nav">
   <div class="logo">Book<span>Loop</span></div>
-  <nav><a href="#sach">Mua giáo trình</a><a href="#ban">Bán giáo trình</a><a href="#cachhoatdong">Cách hoạt động</a><a href="#admin">Quản trị</a></nav>
+  <nav><a href="#sach">Mua giáo trình</a><a href="#ban">Bán giáo trình</a><a href="#cachhoatdong">Cách hoạt động</a></nav>
   <button class="btn" onclick="openSell()">Đăng bán sách</button>
 </div></header>
 <section class="hero"><div class="wrap heroGrid">
@@ -79,9 +72,17 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 </div></section>
 <main class="wrap">
 <section class="section" id="sach">
- <div class="sectionHead"><div><div class="eyebrow">GÓC GIÁO TRÌNH</div><h2>Tìm cuốn sách tiếp theo</h2><p class="sub">Sách từ sinh viên và kho hàng do BookLoop trực tiếp quản lý.</p></div></div>
+ <div class="sectionHead"><div><div class="eyebrow">GÓC GIÁO TRÌNH</div><h2>Tìm cuốn sách tiếp theo</h2><p class="sub">Giáo trình được đăng với tình trạng và hình ảnh rõ ràng.</p></div></div>
  <div class="searchbar"><input id="search" placeholder="Tìm theo tên sách, môn học..." oninput="renderBooks()"><select id="condition" onchange="renderBooks()"><option value="">Mọi tình trạng</option><option>Tốt</option><option>Khá tốt</option><option>Đã qua sử dụng</option></select></div>
- <div class="filters"><button class="chip active" onclick="setCategory('Tất cả',this)">Tất cả</button><button class="chip" onclick="setCategory('Kinh tế',this)">Kinh tế</button><button class="chip" onclick="setCategory('Marketing',this)">Marketing</button><button class="chip" onclick="setCategory('Kế toán',this)">Kế toán</button><button class="chip" onclick="setCategory('Ngoại ngữ',this)">Ngoại ngữ</button></div>
+ <div class="filters" id="quickFilters"><button class="chip active" onclick="setCategory('Tất cả',this)">Tất cả</button><button class="chip" onclick="setCategory('Kinh tế',this)">Kinh tế</button><button class="chip" onclick="setCategory('Marketing',this)">Marketing</button><button class="chip" onclick="setCategory('Kế toán',this)">Kế toán</button><button class="chip" onclick="setCategory('Ngoại ngữ',this)">Ngoại ngữ</button></div>
+ <div class="searchbar" style="margin-top:12px"><select id="categorySelect" aria-label="Chọn ngành học" onchange="selectCategory(this.value)"><option value="Tất cả">Tất cả ngành học</option>
+ <optgroup label="Kinh tế và quản lý"><option>Kinh tế học</option><option>Kinh tế chính trị</option><option>Quản trị kinh doanh</option><option>Quản trị nhân lực</option><option>Quản trị văn phòng</option><option>Quản lý kinh tế</option></optgroup>
+ <optgroup label="Kinh doanh và thương mại"><option>Kinh doanh quốc tế</option><option>Thương mại điện tử</option><option>Marketing</option><option>Digital Marketing</option><option>Logistics và Quản lý chuỗi cung ứng</option><option>Xuất nhập khẩu</option><option>Quản trị bán hàng</option></optgroup>
+ <optgroup label="Tài chính và kế toán"><option>Tài chính doanh nghiệp</option><option>Ngân hàng</option><option>Đầu tư tài chính</option><option>Kế toán</option><option>Kiểm toán</option><option>Thuế</option></optgroup>
+ <optgroup label="Luật và bất động sản"><option>Luật kinh tế</option><option>Pháp luật kinh doanh</option><option>Kinh doanh bất động sản</option><option>Quản lý bất động sản</option></optgroup>
+ <optgroup label="Du lịch và dịch vụ"><option>Quản trị khách sạn</option><option>Quản trị nhà hàng và dịch vụ ăn uống</option><option>Quản trị dịch vụ du lịch và lữ hành</option><option>Du lịch</option></optgroup>
+ <optgroup label="Công nghệ và dữ liệu"><option>Công nghệ thông tin</option><option>Khoa học dữ liệu</option><option>Hệ thống thông tin quản lý</option></optgroup>
+ <optgroup label="Môn học và tài liệu dùng chung"><option>Tiếng Anh và ngoại ngữ</option><option>Toán học và Toán kinh tế</option><option>Tin học văn phòng</option><option>Giáo dục quốc phòng</option><option>Giáo dục thể chất</option><option>Triết học Mác – Lênin</option><option>Kinh tế chính trị Mác – Lênin</option><option>Chủ nghĩa xã hội khoa học</option><option>Tư tưởng Hồ Chí Minh</option><option>Lịch sử Đảng Cộng sản Việt Nam</option><option>Pháp luật đại cương</option><option>Kỹ năng mềm</option><option>Phương pháp nghiên cứu khoa học</option><option>Khởi nghiệp và đổi mới sáng tạo</option><option>Sách tham khảo và tài liệu học tập</option></optgroup></select></div>
  <div class="grid" id="bookGrid"></div>
 </section>
 <section class="section" id="ban">
@@ -93,25 +94,8 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
  <div class="step"><b>02 · Kiểm tra</b><span class="meta">Xem giá, hình ảnh và mô tả tình trạng trước khi quyết định.</span></div>
  <div class="step"><b>03 · Đặt mua</b><span class="meta">Gửi yêu cầu đặt sách và nhận xác nhận từ BookLoop.</span></div>
 </div></section>
-
-<section class="section" id="admin">
-<div class="sectionHead"><div><div class="eyebrow">BOOKLOOP · QUẢN TRỊ</div><h2>Khu vực quản lý</h2><p class="sub">Duyệt bài đăng, quản lý giá, kho sách và yêu cầu thu mua.</p></div><button class="btn secondary" onclick="toggleAdmin()">Mở / đóng quản trị</button></div>
-<div class="adminPanel" id="adminPanel">
-<div class="notice"><b>Lưu ý:</b> Đây là bảng quản trị minh họa, chưa có đăng nhập an toàn hoặc cơ sở dữ liệu dùng chung. Dữ liệu chỉ lưu trên trình duyệt đang sử dụng.</div>
-<p><b id="pendingCount">0</b> bài chờ duyệt · <b id="buybackCount">0</b> yêu cầu thu mua · <b id="stockCount">0</b> sách kho BookLoop</p>
-<h3>Bài đăng sinh viên chờ duyệt</h3><div id="pendingList"></div>
-<h3>Yêu cầu BookLoop thu mua</h3><div id="buybackList"></div>
-<h3>Thêm sách thuộc kho BookLoop</h3>
-<form id="stockForm" class="formgrid">
-<div class="field"><label>Tên sách *</label><input name="title" required></div><div class="field"><label>Môn học / ngành</label><input name="subject"></div>
-<div class="field"><label>Nhóm ngành</label><select name="category"><option>Kinh tế</option><option>Marketing</option><option>Kế toán</option><option>Ngoại ngữ</option></select></div>
-<div class="field"><label>Tình trạng</label><select name="condition"><option>Tốt</option><option>Khá tốt</option><option>Đã qua sử dụng</option></select></div>
-<div class="field"><label>Giá bán (VNĐ) *</label><input name="price" type="number" min="1000" required></div><div class="field"><label>Giá gốc tham khảo</label><input name="old" type="number" min="0"></div>
-<div class="field full"><button class="btn" type="submit">Thêm vào kho và đăng bán</button></div></form>
-<h3>Sách đang hiển thị và quản lý giá</h3><div id="allBooksList"></div>
-</div></section>
 </main>
-<footer><div class="wrap"><div class="logo" style="color:white">Book<span>Loop</span></div><p>Một cuốn sách, nhiều hành trình.</p><p>Website bản mẫu. Dữ liệu quản trị được lưu tạm trên trình duyệt này; chưa có máy chủ/cơ sở dữ liệu dùng chung để nhận giao dịch thật.</p></div></footer>
+<footer><div class="wrap"><div class="logo" style="color:white">Book<span>Loop</span></div><p>Một cuốn sách, nhiều hành trình.</p><p>Website bản mẫu phục vụ giới thiệu dự án. Sản phẩm và giá là dữ liệu minh họa; biểu mẫu chưa kết nối cơ sở dữ liệu nên thông tin gửi đi chưa được lưu hoặc chuyển đến BookLoop.</p></div></footer>
 <div class="modal" id="sellModal"><div class="modalBox"><div class="modalTop"><h2 id="sellModalTitle">Đăng bán giáo trình</h2><button class="close" onclick="closeSell()">×</button></div>
 <p class="sub" id="sellModalIntro">Chọn cách bán sách phù hợp với bạn.</p>
 <div class="filters" style="margin-top:15px">
@@ -131,66 +115,57 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
   <div class="field full"><button class="btn" type="submit" id="sellSubmit">Gửi đăng ký bán sách</button></div>
 </form></div></div>
 <div class="toast" id="toast"></div>
-
 <script>
-const defaultBooks=[
-{title:"Nguyên lý Marketing",subject:"Marketing căn bản",category:"Marketing",price:42000,old:60000,condition:"Tốt",school:"Giáo trình đại cương",source:"BookLoop"},
-{title:"Kinh tế vi mô",subject:"Kinh tế học",category:"Kinh tế",price:35000,old:55000,condition:"Khá tốt",school:"Giáo trình đại cương",source:"Sinh viên"},
-{title:"Nguyên lý kế toán",subject:"Kế toán căn bản",category:"Kế toán",price:40000,old:65000,condition:"Tốt",school:"Giáo trình đại cương",source:"BookLoop"},
-{title:"English for Business",subject:"Tiếng Anh thương mại",category:"Ngoại ngữ",price:50000,old:80000,condition:"Đã qua sử dụng",school:"Giáo trình ngoại ngữ",source:"Sinh viên"},
-{title:"Quản trị học",subject:"Quản trị kinh doanh",category:"Kinh tế",price:38000,old:60000,condition:"Khá tốt",school:"Giáo trình chuyên ngành",source:"BookLoop"},
-{title:"Hành vi người tiêu dùng",subject:"Marketing",category:"Marketing",price:45000,old:70000,condition:"Tốt",school:"Giáo trình chuyên ngành",source:"Sinh viên"},
-{title:"Nguyên lý thống kê",subject:"Thống kê kinh doanh",category:"Kinh tế",price:32000,old:50000,condition:"Đã qua sử dụng",school:"Giáo trình đại cương",source:"BookLoop"},
-{title:"Kế toán tài chính",subject:"Kế toán",category:"Kế toán",price:55000,old:85000,condition:"Tốt",school:"Giáo trình chuyên ngành",source:"Sinh viên"}
+const books=[
+ {title:"Nguyên lý Marketing",subject:"Marketing căn bản",category:"Marketing",price:42000,old:60000,condition:"Tốt",school:"Giáo trình đại cương"},
+ {title:"Kinh tế vi mô",subject:"Kinh tế học",category:"Kinh tế",price:35000,old:55000,condition:"Khá tốt",school:"Giáo trình đại cương"},
+ {title:"Nguyên lý kế toán",subject:"Kế toán căn bản",category:"Kế toán",price:40000,old:65000,condition:"Tốt",school:"Giáo trình chuyên ngành"},
+ {title:"English for Business",subject:"Tiếng Anh thương mại",category:"Ngoại ngữ",price:50000,old:80000,condition:"Đã qua sử dụng",school:"Giáo trình ngoại ngữ"},
+ {title:"Quản trị học",subject:"Quản trị kinh doanh",category:"Kinh tế",price:38000,old:60000,condition:"Khá tốt",school:"Giáo trình chuyên ngành"},
+ {title:"Hành vi người tiêu dùng",subject:"Marketing",category:"Marketing",price:45000,old:70000,condition:"Tốt",school:"Giáo trình chuyên ngành"},
+ {title:"Nguyên lý thống kê",subject:"Thống kê kinh doanh",category:"Kinh tế",price:32000,old:50000,condition:"Đã qua sử dụng",school:"Giáo trình đại cương"},
+ {title:"Kế toán tài chính",subject:"Kế toán",category:"Kế toán",price:55000,old:85000,condition:"Tốt",school:"Giáo trình chuyên ngành"}
 ];
-const readStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
-const writeStore=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
-let books=readStore("bookloop_books",defaultBooks), pending=readStore("bookloop_pending",[]), buybacks=readStore("bookloop_buybacks",[]);
-let category="Tất cả",sellMode="listing";
-const money=n=>Number(n||0).toLocaleString("vi-VN")+"đ";
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let category="Tất cả";
+function money(n){return Number(n).toLocaleString("vi-VN")+"đ"}
 function renderBooks(){
- const q=document.getElementById("search").value.toLowerCase(),condition=document.getElementById("condition").value;
- const results=books.filter(b=>(category==="Tất cả"||b.category===category)&&(!condition||b.condition===condition)&&(b.title.toLowerCase().includes(q)||(b.subject||"").toLowerCase().includes(q)));
- document.getElementById("bookGrid").innerHTML=results.length?results.map(b=>`<article class="card"><div class="cover">BOOKLOOP<small>${esc(b.category).toUpperCase()}</small></div><div class="cardBody"><h3>${esc(b.title)}</h3><div class="meta">${esc(b.subject)}<br>${esc(b.school||"")}</div><div class="price">${money(b.price)} ${b.old?`<span class="old">${money(b.old)}</span>`:""}</div><span class="tag">${esc(b.condition)}</span><div class="meta">Nguồn sách: ${esc(b.source||"BookLoop")}</div><div class="cardActions"><button class="btn" onclick="orderBook('${esc(b.title)}')">Đặt mua</button><button class="btn secondary" onclick="showDetails('${esc(b.title)}')">Chi tiết</button></div></div></article>`).join(""):'<div class="empty">Chưa tìm thấy giáo trình phù hợp. Bạn thử từ khóa khác nhé!</div>';
+ const q=document.getElementById("search").value.toLowerCase(), c=document.getElementById("condition").value;
+ const found=books.filter(b=>(category==="Tất cả"||b.category===category||b.subject===category)&&(!c||b.condition===c)&&(b.title.toLowerCase().includes(q)||b.subject.toLowerCase().includes(q)));
+ document.getElementById("bookGrid").innerHTML=found.length?found.map((b,i)=>`<article class="card"><div class="cover">BOOKLOOP<small>${b.category.toUpperCase()}</small></div><div class="cardBody"><h3>${b.title}</h3><div class="meta">${b.subject}<br>${b.school}</div><div class="price">${money(b.price)} <span class="old">${money(b.old)}</span></div><span class="tag">${b.condition}</span><div class="cardActions"><button class="btn" onclick="orderBook('${b.title.replace(/'/g,"\\'")}')">Đặt mua</button><button class="btn secondary" onclick="details('${b.title.replace(/'/g,"\\'")}')">Chi tiết</button></div></div></article>`).join(""):'<div class="empty">Chưa tìm thấy giáo trình phù hợp. Bạn thử từ khóa khác nhé!</div>';
 }
-function setCategory(value,element){category=value;document.querySelectorAll(".filters .chip").forEach(x=>x.classList.remove("active"));element.classList.add("active");renderBooks()}
-function toast(message){const t=document.getElementById("toast");t.textContent=message;t.style.display="block";setTimeout(()=>t.style.display="none",2800)}
-function orderBook(title){toast('Đã ghi nhận yêu cầu đặt "'+title+'". Bản mẫu chưa tạo đơn hàng thật.')}
-function showDetails(title){const b=books.find(x=>x.title===title);if(b)alert(`${b.title}\nMôn học: ${b.subject}\nTình trạng: ${b.condition}\nGiá: ${money(b.price)}\nNguồn sách: ${b.source}`)}
+function setCategory(c,el){category=c;document.querySelectorAll("#quickFilters .chip").forEach(x=>x.classList.remove("active"));el.classList.add("active");document.getElementById("categorySelect").value="Tất cả";renderBooks()}
+function selectCategory(c){category=c;document.querySelectorAll("#quickFilters .chip").forEach(x=>x.classList.remove("active"));if(c==="Tất cả")document.querySelector('#quickFilters .chip').classList.add("active");renderBooks()}
+function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2800)}
+function orderBook(title){toast('Đã ghi nhận yêu cầu đặt "'+title+'". Đây là bản demo, chưa phát sinh đơn hàng thật.')}
+function details(title){let b=books.find(x=>x.title===title);alert(title+"\\nMôn học: "+b.subject+"\\nTình trạng: "+b.condition+"\\nGiá: "+money(b.price)+"\\n\\nThông tin minh họa trong bản mẫu BookLoop.")}
+let sellMode="listing";
 function switchSellMode(mode){
- sellMode=mode;const listing=mode==="listing";
- document.getElementById("listingTab").classList.toggle("active",listing);document.getElementById("buybackTab").classList.toggle("active",!listing);
- document.getElementById("listingPriceField").style.display=listing?"flex":"none";document.getElementById("buybackInfo").style.display=listing?"none":"block";
- document.querySelector('[name="price"]').required=listing;
- document.getElementById("sellModalTitle").textContent=listing?"Tự đăng bán giáo trình":"Đăng ký bán sách cho BookLoop";
- document.getElementById("sellModalIntro").textContent=listing?"Bạn đề xuất giá; Admin kiểm duyệt và có thể điều chỉnh trước khi đăng.":"BookLoop kiểm tra sách và gửi đề xuất giá thu mua để bạn xác nhận.";
- document.getElementById("sellSubmit").textContent=listing?"Gửi đăng ký đăng bán":"Gửi yêu cầu thu mua";
+  sellMode=mode;
+  const isListing=mode==="listing";
+  document.getElementById("listingTab").classList.toggle("active",isListing);
+  document.getElementById("buybackTab").classList.toggle("active",!isListing);
+  document.getElementById("listingPriceField").style.display=isListing?"flex":"none";
+  document.getElementById("buybackInfo").style.display=isListing?"none":"block";
+  document.querySelector('[name="price"]').required=isListing;
+  document.getElementById("sellModalTitle").textContent=isListing?"Tự đăng bán giáo trình":"Đăng ký bán sách cho BookLoop";
+  document.getElementById("sellModalIntro").textContent=isListing
+    ?"Bạn tự đặt giá; BookLoop sẽ kiểm duyệt thông tin trước khi hiển thị."
+    :"BookLoop kiểm tra sách và gửi đề xuất giá thu mua để bạn quyết định.";
+  document.getElementById("sellSubmit").textContent=isListing?"Gửi đăng ký đăng bán":"Gửi yêu cầu thu mua";
 }
 function openSell(mode="listing"){switchSellMode(mode);document.getElementById("sellModal").classList.add("show")}
 function closeSell(){document.getElementById("sellModal").classList.remove("show")}
-document.getElementById("sellForm").addEventListener("submit",event=>{
- event.preventDefault();const data=Object.fromEntries(new FormData(event.target).entries());data.id=Date.now();data.price=Number(data.price||0);
- if(sellMode==="listing"){pending.push({...data,status:"Chờ duyệt"});writeStore("bookloop_pending",pending);toast("Đã nhận bài đăng. Sách đang chờ Admin kiểm duyệt.")}
- else{buybacks.push({...data,status:"Chờ đánh giá",offer:0});writeStore("bookloop_buybacks",buybacks);toast("Đã nhận yêu cầu thu mua. BookLoop sẽ đánh giá và đề xuất giá.")}
- event.target.reset();closeSell();renderAdmin();
+document.getElementById("sellForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data=new FormData(e.target);
+  const title=data.get("title");
+  closeSell();
+  e.target.reset();
+  toast(sellMode==="listing"
+    ?'Đã nhận thông tin đăng bán "'+title+'". Đây là bản demo, thông tin chưa được lưu vào hệ thống.'
+    :'Đã nhận yêu cầu thu mua "'+title+'". Đây là bản demo, BookLoop chưa gửi báo giá thật.');
 });
-function toggleAdmin(){document.getElementById("adminPanel").classList.toggle("show");renderAdmin()}
-function renderAdmin(){
- document.getElementById("pendingCount").textContent=pending.length;document.getElementById("buybackCount").textContent=buybacks.length;document.getElementById("stockCount").textContent=books.filter(b=>b.source==="BookLoop").length;
- document.getElementById("pendingList").innerHTML=pending.length?pending.map(p=>`<div class="adminItem"><b>${esc(p.title)}</b> <span class="pill">${esc(p.status)}</span><p class="meta">${esc(p.subject)} · ${esc(p.condition)} · Giá sinh viên đề xuất: ${money(p.price)}</p><label>Giá bán cuối cùng <input id="pending-price-${p.id}" type="number" min="1000" value="${p.price}"></label><div class="adminActions"><button class="btn" onclick="approveListing(${p.id})">Duyệt đăng</button><button class="btn secondary" onclick="requestRevision(${p.id})">Yêu cầu chỉnh sửa</button><button class="btn dark" onclick="rejectListing(${p.id})">Từ chối</button></div></div>`).join(""):'<p class="meta">Chưa có bài đăng chờ duyệt.</p>';
- document.getElementById("buybackList").innerHTML=buybacks.length?buybacks.map(p=>`<div class="adminItem"><b>${esc(p.title)}</b> <span class="pill">${esc(p.status)}</span><p class="meta">${esc(p.condition)} · Liên hệ: ${esc(p.contact)}</p><label>Giá thu mua đề xuất <input id="offer-${p.id}" type="number" min="0" value="${p.offer||0}"></label><div class="adminActions"><button class="btn" onclick="saveOffer(${p.id})">Lưu báo giá</button><button class="btn secondary" onclick="finishBuyback(${p.id})">Đóng yêu cầu</button></div></div>`).join(""):'<p class="meta">Chưa có yêu cầu thu mua.</p>';
- document.getElementById("allBooksList").innerHTML=books.map(b=>`<div class="adminItem"><b>${esc(b.title)}</b> <span class="pill">${esc(b.source)}</span><p class="meta">${esc(b.subject)} · Giá hiện tại: ${money(b.price)}</p><label>Điều chỉnh giá bán <input id="price-${b.id}" type="number" min="1000" value="${b.price}"></label><div class="adminActions"><button class="btn secondary" onclick="updatePrice(${b.id})">Lưu giá</button><button class="btn dark" onclick="removeBook(${b.id})">Gỡ sách</button></div></div>`).join("");
-}
-function approveListing(id){const p=pending.find(x=>x.id===id);if(!p)return;const price=Number(document.getElementById("pending-price-"+id).value);if(price<1000)return toast("Vui lòng nhập giá hợp lệ.");books.push({...p,price,old:0,school:p.school||"Sinh viên",source:"Sinh viên"});pending=pending.filter(x=>x.id!==id);writeStore("bookloop_books",books);writeStore("bookloop_pending",pending);renderBooks();renderAdmin();toast("Đã duyệt và đưa sách lên danh mục.")}
-function requestRevision(id){const p=pending.find(x=>x.id===id);if(p){p.status="Yêu cầu chỉnh sửa";writeStore("bookloop_pending",pending);renderAdmin()}}
-function rejectListing(id){pending=pending.filter(x=>x.id!==id);writeStore("bookloop_pending",pending);renderAdmin()}
-function saveOffer(id){const p=buybacks.find(x=>x.id===id);if(!p)return;p.offer=Number(document.getElementById("offer-"+id).value);p.status="Đã đề xuất giá – chờ sinh viên xác nhận";writeStore("bookloop_buybacks",buybacks);renderAdmin();toast("Đã lưu báo giá thu mua trong bản mẫu.")}
-function finishBuyback(id){buybacks=buybacks.filter(x=>x.id!==id);writeStore("bookloop_buybacks",buybacks);renderAdmin()}
-function updatePrice(id){const b=books.find(x=>x.id===id);const price=Number(document.getElementById("price-"+id).value);if(price<1000)return toast("Giá không hợp lệ.");b.price=price;writeStore("bookloop_books",books);renderBooks();renderAdmin();toast("Đã cập nhật giá bán.")}
-function removeBook(id){books=books.filter(x=>x.id!==id);writeStore("bookloop_books",books);renderBooks();renderAdmin()}
-document.getElementById("stockForm").addEventListener("submit",event=>{event.preventDefault();const d=Object.fromEntries(new FormData(event.target).entries());books.push({...d,id:Date.now(),price:Number(d.price),old:Number(d.old||0),source:"BookLoop",school:"Kho BookLoop"});writeStore("bookloop_books",books);event.target.reset();renderBooks();renderAdmin();toast("Đã thêm sách vào kho BookLoop.")});
-renderBooks();renderAdmin();
+renderBooks();
 </script>
-
 </body></html>
+
