@@ -168,7 +168,13 @@ const defaultBooks=[
 ];
 const readStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const writeStore=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
-let books=readStore("bookloop_books",defaultBooks), pending=readStore("bookloop_pending",[]), buybacks=readStore("bookloop_buybacks",[]);
+let books=readStore("bookloop_books",defaultBooks);
+if (!Array.isArray(books) || books.length === 0) {
+  books = defaultBooks;
+  writeStore("bookloop_books", books);
+}
+let pending=readStore("bookloop_pending",[]);
+let buybacks=readStore("bookloop_buybacks",[]);
 let sellMode="listing";
 const money=n=>Number(n||0).toLocaleString("vi-VN")+"đ";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
