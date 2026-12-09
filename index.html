@@ -81,7 +81,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 <section class="section" id="sach">
  <div class="sectionHead"><div><div class="eyebrow">GÓC GIÁO TRÌNH</div><h2>Tìm cuốn sách tiếp theo</h2><p class="sub">Sách từ sinh viên và kho hàng do BookLoop trực tiếp quản lý.</p></div></div>
  <div class="searchbar"><input id="search" placeholder="Tìm theo tên sách, môn học..." oninput="renderBooks()"><select id="condition" onchange="renderBooks()"><option value="">Mọi tình trạng</option><option>Tốt</option><option>Khá tốt</option><option>Đã qua sử dụng</option></select></div>
- <div class="filters"><button class="chip active" onclick="setCategory('Tất cả',this)">Tất cả</button><button class="chip" onclick="setCategory('Kinh tế',this)">Kinh tế</button><button class="chip" onclick="setCategory('Marketing',this)">Marketing</button><button class="chip" onclick="setCategory('Kế toán',this)">Kế toán</button><button class="chip" onclick="setCategory('Ngoại ngữ',this)">Ngoại ngữ</button></div>
+ <div class="filters"><button class="chip active" onclick="setCategory('Tất cả',this)">Tất cả</button><button class="chip" onclick="setCategory('Kinh tế – Quản trị',this)">Kinh tế – Quản trị</button><button class="chip" onclick="setCategory('Marketing – Truyền thông',this)">Marketing – Truyền thông</button><button class="chip" onclick="setCategory('Tài chính – Kế toán',this)">Tài chính – Kế toán</button><button class="chip" onclick="setCategory('Luật',this)">Luật</button><button class="chip" onclick="setCategory('Ngoại ngữ',this)">Ngoại ngữ</button><button class="chip" onclick="setCategory('Công nghệ thông tin',this)">Công nghệ thông tin</button><button class="chip" onclick="setCategory('Kỹ thuật – Công nghệ',this)">Kỹ thuật – Công nghệ</button><button class="chip" onclick="setCategory('Y dược – Sức khỏe',this)">Y dược – Sức khỏe</button><button class="chip" onclick="setCategory('Khoa học xã hội – Giáo dục',this)">Khoa học xã hội – Giáo dục</button><button class="chip" onclick="setCategory('Du lịch – Dịch vụ',this)">Du lịch – Dịch vụ</button><button class="chip" onclick="setCategory('Kiến trúc – Thiết kế',this)">Kiến trúc – Thiết kế</button></div>
  <div class="grid" id="bookGrid"></div>
 </section>
 <section class="section" id="ban">
@@ -104,7 +104,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 <h3>Thêm sách thuộc kho BookLoop</h3>
 <form id="stockForm" class="formgrid">
 <div class="field"><label>Tên sách *</label><input name="title" required></div><div class="field"><label>Môn học / ngành</label><input name="subject"></div>
-<div class="field"><label>Nhóm ngành</label><select name="category"><option>Kinh tế</option><option>Marketing</option><option>Kế toán</option><option>Ngoại ngữ</option></select></div>
+<div class="field"><label>Nhóm ngành</label><select name="category" required><option value="">Chọn nhóm ngành</option><option>Kinh tế – Quản trị</option><option>Marketing – Truyền thông</option><option>Tài chính – Kế toán</option><option>Luật</option><option>Ngoại ngữ</option><option>Công nghệ thông tin</option><option>Kỹ thuật – Công nghệ</option><option>Y dược – Sức khỏe</option><option>Khoa học xã hội – Giáo dục</option><option>Du lịch – Dịch vụ</option><option>Kiến trúc – Thiết kế</option><option>Khác / chưa xác định</option></select></div>
 <div class="field"><label>Tình trạng</label><select name="condition"><option>Tốt</option><option>Khá tốt</option><option>Đã qua sử dụng</option></select></div>
 <div class="field"><label>Giá bán (VNĐ) *</label><input name="price" type="number" min="1000" required></div><div class="field"><label>Giá gốc tham khảo</label><input name="old" type="number" min="0"></div>
 <div class="field full"><label>Ảnh bìa / ảnh thật của sách *</label><input name="imageFile" id="stockImage" type="file" accept="image/*" required><img id="stockPreview" class="photoPreview" alt="Xem trước ảnh sách"><span class="meta">Ảnh tối đa 2 MB.</span></div>
@@ -223,3 +223,4 @@ renderBooks();renderAdmin();
 </script>
 
 </body></html>
+
