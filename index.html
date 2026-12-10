@@ -80,7 +80,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 <main class="wrap">
 <section class="section" id="sach">
  <div class="sectionHead"><div><div class="eyebrow">GÓC GIÁO TRÌNH</div><h2>Tìm cuốn sách tiếp theo</h2><p class="sub">Sách từ sinh viên và kho hàng do BookLoop trực tiếp quản lý.</p></div></div>
- <div class="searchbar"><input id="search" placeholder="Tìm theo tên sách..." oninput="renderBooks()"><select id="condition" onchange="renderBooks()"><option value="">Mọi tình trạng</option><option>Tốt</option><option>Khá tốt</option><option>Đã qua sử dụng</option></select></div>
+ <div class="searchbar"><input id="search" placeholder="Tìm theo tên sách..." oninput="renderBooks()"><select id="condition" onchange="renderBooks()"><option value="">Mọi tình trạng</option><option>Mới</option><option>Đã qua sử dụng</option></select></div>
 
  <div class="grid" id="bookGrid"></div>
 </section>
@@ -104,7 +104,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 <h3>Thêm sách thuộc kho BookLoop</h3>
 <form id="stockForm" class="formgrid">
 <div class="field"><label>Tên sách *</label><input name="title" required></div><div class="field"><label>Ngành học</label><input name="major" placeholder="Ví dụ: Quản trị kinh doanh"></div>
-<div class="field"><label>Tình trạng</label><select name="condition"><option>Tốt</option><option>Khá tốt</option><option>Đã qua sử dụng</option></select></div>
+<div class="field"><label>Tình trạng</label><select name="condition"><option>Mới</option><option>Đã qua sử dụng</option></select></div>
 <div class="field"><label>Giá bán (VNĐ) *</label><input name="price" type="number" min="1000" required></div><div class="field"><label>Giá gốc tham khảo</label><input name="old" type="number" min="0"></div>
 <div class="field full"><label>Ảnh bìa / ảnh thật của sách *</label><input name="imageFile" id="stockImage" type="file" accept="image/*" required><img id="stockPreview" class="photoPreview" alt="Xem trước ảnh sách"><span class="meta">Ảnh tối đa 2 MB.</span></div>
 <div class="field full"><button class="btn" type="submit">Thêm vào kho và đăng bán</button></div></form>
@@ -121,7 +121,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 <form id="sellForm" class="formgrid">
   <div class="field full"><label>Tên giáo trình *</label><input required name="title" placeholder="Ví dụ: Nguyên lý Marketing"></div>
   <div class="field"><label>Phiên bản / năm xuất bản</label><input name="edition" placeholder="Ví dụ: Tái bản 2024"></div>
-  <div class="field"><label>Tình trạng sách *</label><select name="condition" required><option>Tốt</option><option>Khá tốt</option><option>Đã qua sử dụng</option></select></div>
+  <div class="field"><label>Tình trạng sách *</label><select name="condition" required><option>Mới</option><option>Đã qua sử dụng</option></select></div>
   <div class="field"><label>Khu vực trường</label><select name="region" id="schoolRegion" onchange="filterSchools()"><option value="">Chọn khu vực</option><option>TP.HCM (khu vực TP.HCM cũ)</option><option>Bình Dương (khu vực Bình Dương cũ)</option><option>Bà Rịa – Vũng Tàu (khu vực cũ)</option></select></div>
   <div class="field"><label>Trường / học viện</label><select name="school" id="schoolSelect" onchange="updateMajorOptions()"><option value="">Chọn khu vực trước</option></select></div>
   <div class="field"><label>Ngành học</label><select name="major" id="majorSelect"><option value="">Chọn ngành học</option></select></div>
@@ -132,6 +132,58 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
   <div class="field full"><label>Số điện thoại hoặc email liên hệ *</label><input required name="contact" placeholder="Thông tin liên hệ"></div>
   <div class="field full"><button class="btn" type="submit" id="sellSubmit">Gửi đăng ký bán sách</button></div>
 </form></div></div>
+
+<div class="modal" id="orderModal">
+  <div class="modalBox">
+    <div class="modalTop">
+      <h2>Đặt mua giáo trình</h2>
+      <button class="close" type="button" onclick="closeOrder()">×</button>
+    </div>
+    <p class="sub" id="orderBookTitle"></p>
+    <form id="orderForm">
+      <div class="field full" style="margin-top:16px">
+        <label>Chọn phương thức nhận sách *</label>
+        <label style="display:flex;align-items:center;gap:9px;font-weight:600">
+          <input type="radio" name="deliveryMethod" value="pickup" checked onchange="updateOrderMethod()">
+          Đến UFM nhận
+        </label>
+        <label style="display:flex;align-items:center;gap:9px;font-weight:600">
+          <input type="radio" name="deliveryMethod" value="ship" onchange="updateOrderMethod()">
+          Giao hàng (Ship)
+        </label>
+      </div>
+
+      <div id="pickupInstructions" class="notice">
+        <b>Hướng dẫn nhận sách tại UFM</b><br>
+        Bạn chọn nhận sách trực tiếp tại UFM. Sau khi gửi yêu cầu, hãy chờ BookLoop/người bán xác nhận
+        thời gian và điểm hẹn cụ thể trước khi đến nhận sách.
+      </div>
+
+      <div id="shippingFields" class="formgrid" style="display:none">
+        <div class="field full">
+          <label for="buyerName">Họ và tên *</label>
+          <input id="buyerName" name="buyerName" autocomplete="name" placeholder="Nhập họ và tên">
+        </div>
+        <div class="field full">
+          <label for="buyerPhone">Số điện thoại *</label>
+          <input id="buyerPhone" name="buyerPhone" type="tel" autocomplete="tel"
+                 inputmode="tel" placeholder="Nhập số điện thoại">
+        </div>
+        <div class="field full">
+          <label for="buyerAddress">Địa chỉ giao hàng *</label>
+          <textarea id="buyerAddress" name="buyerAddress" rows="3"
+                    autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"></textarea>
+        </div>
+      </div>
+
+      <div class="field full" style="margin-top:16px">
+        <button class="btn" type="submit">Gửi yêu cầu đặt mua</button>
+      </div>
+    </form>
+    <div id="orderConfirmation" class="notice" style="display:none" aria-live="polite"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -157,14 +209,14 @@ function updateMajorOptions(){
  sel.innerHTML='<option value="">Chọn ngành học</option>'+commonMajors.map(x=>`<option>${x}</option>`).join('');
 }
 const defaultBooks=[
-{title:"Nguyên lý Marketing",major:"Marketing căn bản",price:42000,old:60000,condition:"Tốt",school:"Giáo trình đại cương",source:"BookLoop"},
-{title:"Kinh tế vi mô",major:"Kinh tế học",price:35000,old:55000,condition:"Khá tốt",school:"Giáo trình đại cương",source:"Sinh viên"},
-{title:"Nguyên lý kế toán",major:"Kế toán căn bản",price:40000,old:65000,condition:"Tốt",school:"Giáo trình đại cương",source:"BookLoop"},
+{title:"Nguyên lý Marketing",major:"Marketing căn bản",price:42000,old:60000,condition:"Mới",school:"Giáo trình đại cương",source:"BookLoop"},
+{title:"Kinh tế vi mô",major:"Kinh tế học",price:35000,old:55000,condition:"Mới",school:"Giáo trình đại cương",source:"Sinh viên"},
+{title:"Nguyên lý kế toán",major:"Kế toán căn bản",price:40000,old:65000,condition:"Mới",school:"Giáo trình đại cương",source:"BookLoop"},
 {title:"English for Business",major:"Tiếng Anh thương mại",price:50000,old:80000,condition:"Đã qua sử dụng",school:"Giáo trình ngoại ngữ",source:"Sinh viên"},
-{title:"Quản trị học",major:"Quản trị kinh doanh",price:38000,old:60000,condition:"Khá tốt",school:"Giáo trình chuyên ngành",source:"BookLoop"},
-{title:"Hành vi người tiêu dùng",major:"Marketing",price:45000,old:70000,condition:"Tốt",school:"Giáo trình chuyên ngành",source:"Sinh viên"},
+{title:"Quản trị học",major:"Quản trị kinh doanh",price:38000,old:60000,condition:"Mới",school:"Giáo trình chuyên ngành",source:"BookLoop"},
+{title:"Hành vi người tiêu dùng",major:"Marketing",price:45000,old:70000,condition:"Mới",school:"Giáo trình chuyên ngành",source:"Sinh viên"},
 {title:"Nguyên lý thống kê",major:"Thống kê kinh doanh",price:32000,old:50000,condition:"Đã qua sử dụng",school:"Giáo trình đại cương",source:"BookLoop"},
-{title:"Kế toán tài chính",major:"Kế toán",price:55000,old:85000,condition:"Tốt",school:"Giáo trình chuyên ngành",source:"Sinh viên"}
+{title:"Kế toán tài chính",major:"Kế toán",price:55000,old:85000,condition:"Mới",school:"Giáo trình chuyên ngành",source:"Sinh viên"}
 ];
 const readStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const writeStore=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
@@ -173,6 +225,12 @@ if (!Array.isArray(books) || books.length === 0) {
   books = defaultBooks;
   writeStore("bookloop_books", books);
 }
+// Chuyển dữ liệu cũ sang 2 nhóm tình trạng mới để sách đã lưu không bị mất nhãn.
+books = books.map(book => ({
+  ...book,
+  condition: ["Tốt", "Khá tốt", "Mới"].includes(book.condition) ? "Mới" : "Đã qua sử dụng"
+}));
+writeStore("bookloop_books", books);
 let pending=readStore("bookloop_pending",[]);
 let buybacks=readStore("bookloop_buybacks",[]);
 let sellMode="listing";
@@ -184,7 +242,58 @@ function renderBooks(){
  document.getElementById("bookGrid").innerHTML=results.length?results.map(b=>`<article class="card"><div class="cover">${b.image?`<img src="${b.image}" alt="Ảnh bìa ${esc(b.title)}">`:`<div class="coverFallback">BOOKLOOP<small>${esc(b.major||"Giáo trình").toUpperCase()}</small></div>`}</div><div class="cardBody"><h3>${esc(b.title)}</h3><div class="meta">${esc(b.major||"")}<br>${esc(b.school||"")}</div><div class="price">${money(b.price)} ${b.old?`<span class="old">${money(b.old)}</span>`:""}</div><span class="tag">${esc(b.condition)}</span><div class="meta">Nguồn sách: ${esc(b.source||"BookLoop")}</div><div class="cardActions"><button class="btn" onclick="orderBook('${esc(b.title)}')">Đặt mua</button><button class="btn secondary" onclick="showDetails('${esc(b.title)}')">Chi tiết</button></div></div></article>`).join(""):'<div class="empty">Chưa tìm thấy giáo trình phù hợp. Bạn thử từ khóa khác nhé!</div>';
 }
 function toast(message){const t=document.getElementById("toast");t.textContent=message;t.style.display="block";setTimeout(()=>t.style.display="none",2800)}
-function orderBook(title){toast('Đã ghi nhận yêu cầu đặt "'+title+'". Bản mẫu chưa tạo đơn hàng thật.')}
+let currentOrderTitle = "";
+
+function orderBook(title){
+  currentOrderTitle = title;
+  document.getElementById("orderBookTitle").textContent = "Sách bạn chọn: " + title;
+  document.getElementById("orderForm").reset();
+  document.getElementById("orderConfirmation").style.display = "none";
+  document.getElementById("orderForm").style.display = "block";
+  updateOrderMethod();
+  document.getElementById("orderModal").classList.add("show");
+}
+
+function closeOrder(){
+  document.getElementById("orderModal").classList.remove("show");
+}
+
+function updateOrderMethod(){
+  const method = document.querySelector('input[name="deliveryMethod"]:checked')?.value || "pickup";
+  const isShip = method === "ship";
+  document.getElementById("pickupInstructions").style.display = isShip ? "none" : "block";
+  document.getElementById("shippingFields").style.display = isShip ? "grid" : "none";
+  document.getElementById("buyerName").required = isShip;
+  document.getElementById("buyerPhone").required = isShip;
+  document.getElementById("buyerAddress").required = isShip;
+}
+
+document.getElementById("orderForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const form = event.target;
+  const data = Object.fromEntries(new FormData(form).entries());
+  const confirmation = document.getElementById("orderConfirmation");
+
+  if(data.deliveryMethod === "ship"){
+    confirmation.innerHTML =
+      '<b>Đã ghi nhận thông tin đặt mua (bản mẫu).</b><br>' +
+      'Sách: ' + esc(currentOrderTitle) + '<br>' +
+      'Phương thức nhận: Giao hàng (Ship)<br>' +
+      'Người nhận: ' + esc(data.buyerName) + '<br>' +
+      'Số điện thoại: ' + esc(data.buyerPhone) + '<br>' +
+      'Địa chỉ giao hàng: ' + esc(data.buyerAddress) + '<br>' +
+      '<span class="meta">Đây là xác nhận hiển thị trên trình duyệt; website chưa gửi đơn đến máy chủ.</span>';
+  } else {
+    confirmation.innerHTML =
+      '<b>Đã ghi nhận thông tin đặt mua (bản mẫu).</b><br>' +
+      'Sách: ' + esc(currentOrderTitle) + '<br>' +
+      'Phương thức nhận: Đến UFM nhận<br>' +
+      'Hướng dẫn: Chờ BookLoop/người bán xác nhận thời gian và điểm hẹn cụ thể tại UFM trước khi đến nhận.<br>' +
+      '<span class="meta">Đây là xác nhận hiển thị trên trình duyệt; website chưa gửi đơn đến máy chủ.</span>';
+  }
+  form.style.display = "none";
+  confirmation.style.display = "block";
+});
 function showDetails(title){const b=books.find(x=>x.title===title);if(b)alert(`${b.title}\nNgành học: ${b.major||"Chưa cập nhật"}\nTình trạng: ${b.condition}\nGiá: ${money(b.price)}\nNguồn sách: ${b.source}`)}
 function switchSellMode(mode){
  sellMode=mode;const listing=mode==="listing";
@@ -214,14 +323,26 @@ function renderAdmin(){
  document.getElementById("buybackList").innerHTML=buybacks.length?buybacks.map(p=>`<div class="adminItem"><b>${esc(p.title)}</b> <span class="pill">${esc(p.status)}</span><p class="meta">${esc(p.condition)} · Liên hệ: ${esc(p.contact)}</p><label>Giá thu mua đề xuất <input id="offer-${p.id}" type="number" min="0" value="${p.offer||0}"></label><div class="adminActions"><button class="btn" onclick="saveOffer(${p.id})">Lưu báo giá</button><button class="btn secondary" onclick="finishBuyback(${p.id})">Đóng yêu cầu</button></div></div>`).join(""):'<p class="meta">Chưa có yêu cầu thu mua.</p>';
  document.getElementById("allBooksList").innerHTML=books.map(b=>`<div class="adminItem">${b.image?`<img src="${b.image}" alt="Ảnh ${esc(b.title)}" style="width:90px;height:110px;object-fit:contain;float:right">`:''}<b>${esc(b.title)}</b> <span class="pill">${esc(b.source)}</span><p class="meta">${esc(b.major||"Chưa cập nhật ngành học")} · Giá hiện tại: ${money(b.price)}</p><label>Điều chỉnh giá bán <input id="price-${b.id}" type="number" min="1000" value="${b.price}"></label><div class="adminActions"><button class="btn secondary" onclick="updatePrice(${b.id})">Lưu giá</button><button class="btn dark" onclick="removeBook(${b.id})">Gỡ sách</button></div></div>`).join("");
 }
-function approveListing(id){const p=pending.find(x=>x.id===id);if(!p)return;const price=Number(document.getElementById("pending-price-"+id).value);if(price<1000)return toast("Vui lòng nhập giá hợp lệ.");books.push({...p,price,old:0,school:p.school||"Sinh viên",source:"Sinh viên"});pending=pending.filter(x=>x.id!==id);writeStore("bookloop_books",books);writeStore("bookloop_pending",pending);renderBooks();renderAdmin();toast("Đã duyệt và đưa sách lên danh mục.")}
+function approveListing(id){const p=pending.find(x=>x.id===id);if(!p)return;const price=Number(document.getElementById("pending-price-"+id).value);if(price<1000)return toast("Vui lòng nhập giá hợp lệ.");books.push({...p,price,old:0,school:p.school||"Sinh viên",source:"Sinh viên"});pending=pending.filter(x=>x.id!==id);writeStore("bookloop_books",books);writeStore("bookloop_pending",pending);document.getElementById("orderModal").addEventListener("click", event => {
+  if(event.target.id === "orderModal") closeOrder();
+});
+renderBooks();renderAdmin();toast("Đã duyệt và đưa sách lên danh mục.")}
 function requestRevision(id){const p=pending.find(x=>x.id===id);if(p){p.status="Yêu cầu chỉnh sửa";writeStore("bookloop_pending",pending);renderAdmin()}}
 function rejectListing(id){pending=pending.filter(x=>x.id!==id);writeStore("bookloop_pending",pending);renderAdmin()}
 function saveOffer(id){const p=buybacks.find(x=>x.id===id);if(!p)return;p.offer=Number(document.getElementById("offer-"+id).value);p.status="Đã đề xuất giá – chờ sinh viên xác nhận";writeStore("bookloop_buybacks",buybacks);renderAdmin();toast("Đã lưu báo giá thu mua trong bản mẫu.")}
 function finishBuyback(id){buybacks=buybacks.filter(x=>x.id!==id);writeStore("bookloop_buybacks",buybacks);renderAdmin()}
-function updatePrice(id){const b=books.find(x=>x.id===id);const price=Number(document.getElementById("price-"+id).value);if(price<1000)return toast("Giá không hợp lệ.");b.price=price;writeStore("bookloop_books",books);renderBooks();renderAdmin();toast("Đã cập nhật giá bán.")}
+function updatePrice(id){const b=books.find(x=>x.id===id);const price=Number(document.getElementById("price-"+id).value);if(price<1000)return toast("Giá không hợp lệ.");b.price=price;writeStore("bookloop_books",books);document.getElementById("orderModal").addEventListener("click", event => {
+  if(event.target.id === "orderModal") closeOrder();
+});
+renderBooks();renderAdmin();toast("Đã cập nhật giá bán.")}
 function removeBook(id){books=books.filter(x=>x.id!==id);writeStore("bookloop_books",books);renderBooks();renderAdmin()}
-document.getElementById("stockForm").addEventListener("submit",async event=>{event.preventDefault();const form=event.target,d=Object.fromEntries(new FormData(form).entries());try{d.image=await readImage(form.elements.imageFile.files[0]);}catch(error){return toast(error.message||"Không thể lưu ảnh.");}books.push({...d,id:Date.now(),price:Number(d.price),old:Number(d.old||0),source:"BookLoop",school:"Kho BookLoop"});writeStore("bookloop_books",books);form.reset();document.getElementById("stockPreview").style.display="none";renderBooks();renderAdmin();toast("Đã thêm sách kèm ảnh vào kho BookLoop.")});
+document.getElementById("stockForm").addEventListener("submit",async event=>{event.preventDefault();const form=event.target,d=Object.fromEntries(new FormData(form).entries());try{d.image=await readImage(form.elements.imageFile.files[0]);}catch(error){return toast(error.message||"Không thể lưu ảnh.");}books.push({...d,id:Date.now(),price:Number(d.price),old:Number(d.old||0),source:"BookLoop",school:"Kho BookLoop"});writeStore("bookloop_books",books);form.reset();document.getElementById("stockPreview").style.display="none";document.getElementById("orderModal").addEventListener("click", event => {
+  if(event.target.id === "orderModal") closeOrder();
+});
+renderBooks();renderAdmin();toast("Đã thêm sách kèm ảnh vào kho BookLoop.")});
+document.getElementById("orderModal").addEventListener("click", event => {
+  if(event.target.id === "orderModal") closeOrder();
+});
 renderBooks();renderAdmin();
 </script>
 
