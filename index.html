@@ -106,7 +106,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
 <div class="field"><label>Tên sách *</label><input name="title" required></div><div class="field"><label>Ngành học</label><input name="major" placeholder="Ví dụ: Quản trị kinh doanh"></div>
 <div class="field"><label>Tình trạng</label><select name="condition"><option>Mới</option><option>Đã qua sử dụng</option></select></div>
 <div class="field"><label>Giá bán (VNĐ) *</label><input name="price" type="number" min="1000" required></div><div class="field"><label>Giá gốc tham khảo</label><input name="old" type="number" min="0"></div>
-<div class="field full"><label>Ảnh bìa / ảnh thật của sách *</label><input name="imageFile" id="stockImage" type="file" accept="image/*" required><img id="stockPreview" class="photoPreview" alt="Xem trước ảnh sách"><span class="meta">Ảnh tối đa 2 MB.</span></div>
+<div class="field full"><label>Ảnh bìa / ảnh thật của sách *</label><input name="imageFile" id="stockImage" type="file" accept="image/*" required><img id="stockPreview" class="photoPreview" alt="Xem trước ảnh sách"><span class="meta">Ảnh gốc tối đa 8 MB; hệ thống tự động nén trước khi lưu.</span></div>
 <div class="field full"><button class="btn" type="submit">Thêm vào kho và đăng bán</button></div></form>
 <h3>Sách đang hiển thị và quản lý giá</h3><div id="allBooksList"></div>
 </div></section>
@@ -127,7 +127,7 @@ footer{background:#3b2d38;color:#fff;padding:30px 0;margin-top:50px}footer p{col
   <div class="field"><label>Ngành học</label><select name="major" id="majorSelect"><option value="">Chọn ngành học</option></select></div>
   <div class="field full" id="listingPriceField"><label>Giá bạn mong muốn (VNĐ) *</label><input name="price" type="number" min="1000" placeholder="50000"></div>
   <div class="field full" id="buybackInfo" style="display:none;background:#fff2f6;padding:12px;border-radius:10px"><span class="meta">Với hình thức thu mua, bạn chưa cần tự đặt giá. BookLoop sẽ kiểm tra sách và gửi đề xuất giá thu mua để bạn xác nhận.</span></div>
-  <div class="field full"><label>Ảnh bìa / ảnh thật của sách *</label><input name="imageFile" id="listingImage" type="file" accept="image/*" required><img id="listingPreview" class="photoPreview" alt="Xem trước ảnh sách"><span class="meta">Chụp rõ bìa sách; ảnh tối đa 2 MB.</span></div>
+  <div class="field full"><label>Ảnh bìa / ảnh thật của sách *</label><input name="imageFile" id="listingImage" type="file" accept="image/*" required><img id="listingPreview" class="photoPreview" alt="Xem trước ảnh sách"><span class="meta">Chụp rõ bìa sách; ảnh gốc tối đa 8 MB và sẽ được tự động nén.</span></div>
   <div class="field full"><label>Mô tả / ghi chú</label><textarea name="note" rows="3" placeholder="Có ghi chú, thiếu trang hay hư hỏng không?"></textarea></div>
   <div class="field full"><label>Số điện thoại hoặc email liên hệ *</label><input required name="contact" placeholder="Thông tin liên hệ"></div>
   <div class="field full"><button class="btn" type="submit" id="sellSubmit">Gửi đăng ký bán sách</button></div>
@@ -324,7 +324,7 @@ function readImage(file){
   img.src=url;
  });
 }
-function bindImagePreview(inputId,previewId){const input=document.getElementById(inputId),preview=document.getElementById(previewId);input.addEventListener("change",()=>{const file=input.files[0];if(!file){preview.style.display="none";return;}if(file.size>2*1024*1024){input.value="";preview.style.display="none";return toast("Ảnh tối đa 2 MB.");}preview.src=URL.createObjectURL(file);preview.style.display="block";});}
+function bindImagePreview(inputId,previewId){const input=document.getElementById(inputId),preview=document.getElementById(previewId);input.addEventListener("change",()=>{const file=input.files[0];if(!file){preview.style.display="none";return;}if(!file.type.startsWith("image/")){input.value="";preview.style.display="none";return toast("Vui lòng chọn tệp hình ảnh.");}if(file.size>8*1024*1024){input.value="";preview.style.display="none";return toast("Ảnh gốc tối đa 8 MB. Vui lòng chọn ảnh nhẹ hơn.");}preview.src=URL.createObjectURL(file);preview.style.display="block";});}
 bindImagePreview("listingImage","listingPreview");bindImagePreview("stockImage","stockPreview");
 document.getElementById("sellForm").addEventListener("submit",async event=>{
  event.preventDefault();const form=event.target,data=Object.fromEntries(new FormData(form).entries());
