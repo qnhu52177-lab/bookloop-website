@@ -212,22 +212,54 @@ const defaultBooks=[
 {title:"Nguyên lý thống kê",major:"Thống kê kinh doanh",price:32000,old:50000,condition:"Đã qua sử dụng",school:"Giáo trình đại cương",source:"BookLoop"},
 {title:"Kế toán tài chính",major:"Kế toán",price:55000,old:85000,condition:"Mới",school:"Giáo trình chuyên ngành",source:"Sinh viên"}
 ];
-const readStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
-const writeStore=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
-let books=readStore("bookloop_books",defaultBooks);
-if (!Array.isArray(books) || books.length === 0) {
-  books = defaultBooks;
-  writeStore("bookloop_books", books);
+// Dữ liệu và ảnh được lưu trong IndexedDB, không nhồi ảnh Base64 vào localStorage.
+const DB_NAME="BookLoopDB", DB_VERSION=1, DB_STORE="appData";
+let db=null;
+function openBookLoopDB(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB) return reject(new Error("Trình duyệt này không hỗ trợ IndexedDB. Hãy mở BookLoop bằng Chrome hoặc Edge phiên bản mới."));
+  const request=indexedDB.open(DB_NAME,DB_VERSION);
+  request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains(DB_STORE))database.createObjectStore(DB_STORE,{keyPath:"key"});};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Không mở được kho dữ liệu IndexedDB."));
+  request.onblocked=()=>reject(new Error("Kho dữ liệu đang được mở ở tab khác. Hãy đóng các tab BookLoop khác rồi tải lại trang."));
+ });
 }
-// Chuyển dữ liệu cũ sang 2 nhóm tình trạng mới để sách đã lưu không bị mất nhãn.
-books = books.map(book => ({
-  ...book,
-  condition: ["Tốt", "Khá tốt", "Mới"].includes(book.condition) ? "Mới" : "Đã qua sử dụng"
-}));
-writeStore("bookloop_books", books);
-let pending=readStore("bookloop_pending",[]);
-let buybacks=readStore("bookloop_buybacks",[]);
+function dbGet(key){return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,"readonly"),req=tx.objectStore(DB_STORE).get(key);req.onsuccess=()=>resolve(req.result?req.result.value:undefined);req.onerror=()=>reject(req.error);});}
+function dbWriteMany(entries){return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,"readwrite"),store=tx.objectStore(DB_STORE);for(const [key,value] of Object.entries(entries))store.put({key,value});tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error("Không thể lưu dữ liệu."));tx.onabort=()=>reject(tx.error||new Error("Giao dịch lưu dữ liệu đã bị hủy."));});}
+async function writeStore(key,value){await dbWriteMany({[key]:value});}
+function readLegacy(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}}
+let books=defaultBooks.map(x=>({...x}));
+let pending=[];
+let buybacks=[];
 let sellMode="listing";
+async function initializeBookLoop(){
+ try{
+  db=await openBookLoopDB();
+  const keys=["bookloop_books","bookloop_pending","bookloop_buybacks"];
+  const values={};
+  for(const key of keys){
+   const stored=await dbGet(key);
+   values[key]=stored!==undefined?stored:readLegacy(key,key==="bookloop_books"?defaultBooks:[]);
+  }
+  if(!Array.isArray(values.bookloop_books)||values.bookloop_books.length===0)values.bookloop_books=defaultBooks.map(x=>({...x}));
+  if(!Array.isArray(values.bookloop_pending))values.bookloop_pending=[];
+  if(!Array.isArray(values.bookloop_buybacks))values.bookloop_buybacks=[];
+  // Giữ quy tắc chuẩn hóa tình trạng sách cũ.
+  values.bookloop_books=values.bookloop_books.map(book=>({...book,condition:["Tốt","Khá tốt","Mới"].includes(book.condition)?"Mới":"Đã qua sử dụng"}));
+  // Chuyển cả ba nhóm dữ liệu từ localStorage sang IndexedDB trước; chỉ xóa bản cũ khi ghi thành công.
+  await dbWriteMany(values);
+  books=values.bookloop_books;pending=values.bookloop_pending;buybacks=values.bookloop_buybacks;
+  for(const key of keys){try{localStorage.removeItem(key)}catch(_){}}
+  renderBooks();renderAdmin();
+ }catch(error){
+  console.error("BookLoop IndexedDB:",error);
+  toast(error.message||"Không thể khởi tạo kho dữ liệu. Dữ liệu cũ trong trình duyệt vẫn được giữ nguyên.");
+  // Không xóa localStorage nếu IndexedDB không khởi tạo được.
+  books=readLegacy("bookloop_books",defaultBooks);pending=readLegacy("bookloop_pending",[]);buybacks=readLegacy("bookloop_buybacks",[]);
+  renderBooks();renderAdmin();
+ }
+}
 const money=n=>Number(n||0).toLocaleString("vi-VN")+"đ";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderBooks(){
@@ -324,7 +356,7 @@ function readImage(file){
   img.src=url;
  });
 }
-function bindImagePreview(inputId,previewId){const input=document.getElementById(inputId),preview=document.getElementById(previewId);input.addEventListener("change",()=>{const file=input.files[0];if(!file){preview.style.display="none";return;}if(!file.type.startsWith("image/")){input.value="";preview.style.display="none";return toast("Vui lòng chọn tệp hình ảnh.");}if(file.size>8*1024*1024){input.value="";preview.style.display="none";return toast("Ảnh gốc tối đa 8 MB. Vui lòng chọn ảnh nhẹ hơn.");}preview.src=URL.createObjectURL(file);preview.style.display="block";});}
+function bindImagePreview(inputId,previewId){const input=document.getElementById(inputId),preview=document.getElementById(previewId);let previewUrl=null;input.addEventListener("change",()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}const file=input.files[0];if(!file){preview.style.display="none";return;}if(!file.type.startsWith("image/")){input.value="";preview.style.display="none";return toast("Vui lòng chọn tệp hình ảnh.");}if(file.size>8*1024*1024){input.value="";preview.style.display="none";return toast("Ảnh gốc tối đa 8 MB. Vui lòng chọn ảnh nhẹ hơn.");}previewUrl=URL.createObjectURL(file);preview.src=previewUrl;preview.style.display="block";});}
 bindImagePreview("listingImage","listingPreview");bindImagePreview("stockImage","stockPreview");
 document.getElementById("sellForm").addEventListener("submit",async event=>{
  event.preventDefault();const form=event.target,data=Object.fromEntries(new FormData(form).entries());
@@ -332,11 +364,11 @@ document.getElementById("sellForm").addEventListener("submit",async event=>{
   if(sellMode==="listing"){
    data.image=await readImage(form.elements.imageFile.files[0]);data.id=Date.now();data.price=Number(data.price||0);
    pending.push({...data,status:"Chờ duyệt"});
-   try{writeStore("bookloop_pending",pending);}catch(storageError){pending.pop();throw new Error("Bộ nhớ trình duyệt đã đầy. Hãy xóa dữ liệu website cũ hoặc mở BookLoop bằng một hồ sơ trình duyệt mới rồi thử lại.");}
+   try{await writeStore("bookloop_pending",pending);}catch(storageError){pending.pop();throw new Error("Chưa lưu được bài đăng vào kho dữ liệu. Dữ liệu cũ vẫn được giữ nguyên; bạn thử lại sau nhé.");}
    toast("Đã nhận bài đăng thành công! Sách đang chờ Admin kiểm duyệt.");
   }else{
    data.id=Date.now();data.price=0;buybacks.push({...data,status:"Chờ đánh giá",offer:0});
-   try{writeStore("bookloop_buybacks",buybacks);}catch(storageError){buybacks.pop();throw new Error("Bộ nhớ trình duyệt đã đầy. Hãy thử lại trên hồ sơ trình duyệt mới.");}
+   try{await writeStore("bookloop_buybacks",buybacks);}catch(storageError){buybacks.pop();throw new Error("Chưa lưu được yêu cầu thu mua. Dữ liệu cũ vẫn được giữ nguyên; bạn thử lại sau nhé.");}
    toast("Đã nhận yêu cầu thu mua. BookLoop sẽ đánh giá và đề xuất giá.");
   }
  }catch(error){return toast(error.message||"Chưa thể gửi. Bạn kiểm tra lại thông tin và ảnh nhé.");}
@@ -349,30 +381,35 @@ function renderAdmin(){
  document.getElementById("buybackList").innerHTML=buybacks.length?buybacks.map(p=>`<div class="adminItem"><b>${esc(p.title)}</b> <span class="pill">${esc(p.status)}</span><p class="meta">${esc(p.condition)} · Liên hệ: ${esc(p.contact)}</p><label>Giá thu mua đề xuất <input id="offer-${p.id}" type="number" min="0" value="${p.offer||0}"></label><div class="adminActions"><button class="btn" onclick="saveOffer(${p.id})">Lưu báo giá</button><button class="btn secondary" onclick="finishBuyback(${p.id})">Đóng yêu cầu</button></div></div>`).join(""):'<p class="meta">Chưa có yêu cầu thu mua.</p>';
  document.getElementById("allBooksList").innerHTML=books.map(b=>`<div class="adminItem">${b.image?`<img src="${b.image}" alt="Ảnh ${esc(b.title)}" style="width:90px;height:110px;object-fit:contain;float:right">`:''}<b>${esc(b.title)}</b> <span class="pill">${esc(b.source)}</span><p class="meta">${esc(b.major||"Chưa cập nhật ngành học")} · Giá hiện tại: ${money(b.price)}</p><label>Điều chỉnh giá bán <input id="price-${b.id}" type="number" min="1000" value="${b.price}"></label><div class="adminActions"><button class="btn secondary" onclick="updatePrice(${b.id})">Lưu giá</button><button class="btn dark" onclick="removeBook(${b.id})">Gỡ sách</button></div></div>`).join("");
 }
-function approveListing(id){const p=pending.find(x=>x.id===id);if(!p)return;const price=Number(document.getElementById("pending-price-"+id).value);if(price<1000)return toast("Vui lòng nhập giá hợp lệ.");books.push({...p,price,old:0,school:p.school||"Sinh viên",source:"Sinh viên"});pending=pending.filter(x=>x.id!==id);writeStore("bookloop_books",books);writeStore("bookloop_pending",pending);
-renderBooks();renderAdmin();toast("Đã duyệt và đưa sách lên danh mục.")}
-function requestRevision(id){const p=pending.find(x=>x.id===id);if(p){p.status="Yêu cầu chỉnh sửa";writeStore("bookloop_pending",pending);renderAdmin()}}
-function rejectListing(id){pending=pending.filter(x=>x.id!==id);writeStore("bookloop_pending",pending);renderAdmin()}
-function saveOffer(id){const p=buybacks.find(x=>x.id===id);if(!p)return;p.offer=Number(document.getElementById("offer-"+id).value);p.status="Đã đề xuất giá – chờ sinh viên xác nhận";writeStore("bookloop_buybacks",buybacks);renderAdmin();toast("Đã lưu báo giá thu mua trong bản mẫu.")}
-function finishBuyback(id){buybacks=buybacks.filter(x=>x.id!==id);writeStore("bookloop_buybacks",buybacks);renderAdmin()}
-function updatePrice(id){const b=books.find(x=>x.id===id);const price=Number(document.getElementById("price-"+id).value);if(price<1000)return toast("Giá không hợp lệ.");b.price=price;writeStore("bookloop_books",books);
-renderBooks();renderAdmin();toast("Đã cập nhật giá bán.")}
-function removeBook(id){books=books.filter(x=>x.id!==id);writeStore("bookloop_books",books);renderBooks();renderAdmin()}
+async function approveListing(id){
+ const p=pending.find(x=>x.id===id);if(!p)return;
+ const price=Number(document.getElementById("pending-price-"+id).value);if(price<1000)return toast("Vui lòng nhập giá hợp lệ.");
+ const nextBooks=[...books,{...p,price,old:0,school:p.school||"Sinh viên",source:"Sinh viên"}],nextPending=pending.filter(x=>x.id!==id);
+ try{await dbWriteMany({bookloop_books:nextBooks,bookloop_pending:nextPending});books=nextBooks;pending=nextPending;renderBooks();renderAdmin();toast("Đã duyệt và đưa sách lên danh mục.");}
+ catch(error){toast("Chưa lưu được thay đổi. Dữ liệu cũ vẫn được giữ nguyên.");}
+}
+async function requestRevision(id){const p=pending.find(x=>x.id===id);if(!p)return;const next=pending.map(x=>x.id===id?{...x,status:"Yêu cầu chỉnh sửa"}:x);try{await writeStore("bookloop_pending",next);pending=next;renderAdmin();}catch(error){toast("Chưa lưu được thay đổi. Bạn thử lại nhé.");}}
+async function rejectListing(id){const next=pending.filter(x=>x.id!==id);try{await writeStore("bookloop_pending",next);pending=next;renderAdmin();}catch(error){toast("Chưa xóa được bài đăng. Bạn thử lại nhé.");}}
+async function saveOffer(id){const p=buybacks.find(x=>x.id===id);if(!p)return;const offer=Number(document.getElementById("offer-"+id).value);const next=buybacks.map(x=>x.id===id?{...x,offer,status:"Đã đề xuất giá – chờ sinh viên xác nhận"}:x);try{await writeStore("bookloop_buybacks",next);buybacks=next;renderAdmin();toast("Đã lưu báo giá thu mua trong bản mẫu.");}catch(error){toast("Chưa lưu được báo giá. Bạn thử lại nhé.");}}
+async function finishBuyback(id){const next=buybacks.filter(x=>x.id!==id);try{await writeStore("bookloop_buybacks",next);buybacks=next;renderAdmin();}catch(error){toast("Chưa đóng được yêu cầu. Bạn thử lại nhé.");}}
+async function updatePrice(id){const b=books.find(x=>x.id===id);if(!b)return;const price=Number(document.getElementById("price-"+id).value);if(price<1000)return toast("Giá không hợp lệ.");const next=books.map(x=>x.id===id?{...x,price}:x);try{await writeStore("bookloop_books",next);books=next;renderBooks();renderAdmin();toast("Đã cập nhật giá bán.");}catch(error){toast("Chưa lưu được giá. Bạn thử lại nhé.");}}
+async function removeBook(id){const next=books.filter(x=>x.id!==id);try{await writeStore("bookloop_books",next);books=next;renderBooks();renderAdmin();}catch(error){toast("Chưa gỡ được sách. Bạn thử lại nhé.");}}
 document.getElementById("stockForm").addEventListener("submit",async event=>{
  event.preventDefault();const form=event.target,d=Object.fromEntries(new FormData(form).entries());
  try{
   d.image=await readImage(form.elements.imageFile.files[0]);
   const newBook={...d,id:Date.now(),price:Number(d.price),old:Number(d.old||0),source:"BookLoop",school:"Kho BookLoop"};
-  books.push(newBook);
-  try{writeStore("bookloop_books",books);}catch(storageError){books.pop();throw new Error("Bộ nhớ trình duyệt đã đầy. Hãy xóa dữ liệu website cũ hoặc mở BookLoop bằng một hồ sơ trình duyệt mới rồi thử lại.");}
-  form.reset();document.getElementById("stockPreview").style.display="none";
+  const nextBooks=[...books,newBook];
+  try{await writeStore("bookloop_books",nextBooks);}catch(storageError){throw new Error("Chưa lưu được sách vào kho dữ liệu. Dữ liệu cũ vẫn được giữ nguyên; bạn thử lại nhé.");}
+  books=nextBooks;form.reset();document.getElementById("stockPreview").style.display="none";
   renderBooks();renderAdmin();toast("Đã thêm sách vào kho BookLoop thành công!");
  }catch(error){toast(error.message||"Chưa thể thêm sách. Bạn kiểm tra lại thông tin và ảnh nhé.");}
 });
 document.getElementById("orderModal").addEventListener("click", event => {
   if(event.target.id === "orderModal") closeOrder();
 });
-renderBooks();renderAdmin();
+initializeBookLoop();
 </script>
 
 </body></html>
+
